@@ -5,28 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Page not found | K Mohtashim Jamal</title>
 <meta name="robots" content="noindex" />
-<meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='32' fill='%23111'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='30' fill='white'>M</text></svg>" />
-<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07070a" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='18' fill='%23d4ff3a'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='26' fill='%2307070a'>MJ</text></svg>" />
+<link rel="preload" href="/fonts/syne.woff2" as="font" type="font/woff2" crossorigin />
 <style>
-  @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/instrument-serif.woff2) format("woff2"); }
-  :root { --bg: #fafaf8; --text: #111110; --muted: #5e5d59; --accent: #2f4bd1; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0e0e0d; --text: #ecebe8; --muted: #a29f99; --accent: #a8b6ff; } }
+  @font-face { font-family: "Syne"; font-weight: 500 800; font-display: swap; src: url(/fonts/syne.woff2) format("woff2"); }
+  @font-face { font-family: "Inter"; font-weight: 400 600; font-display: swap; src: url(/fonts/inter.woff2) format("woff2"); }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 2rem clamp(1.25rem, 5vw, 3rem); background: var(--bg); color: var(--text); font: 400 1.0625rem/1.7 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  main { max-width: 34rem; }
-  h1 { font: 400 clamp(3rem, 2rem + 6vw, 6rem)/1 "Instrument Serif", Georgia, serif; letter-spacing: -.025em; margin: 0; }
-  p { color: var(--muted); margin: 1.25rem 0 2rem; }
-  a { color: var(--text); font-weight: 500; text-decoration: underline; text-underline-offset: .2em; display: inline-flex; min-height: 44px; align-items: center; }
-  a:hover { color: var(--accent); }
-  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+  body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 2rem clamp(1.25rem, 5vw, 3rem); background: #07070a; color: #f4f4f1; font: 400 1.0625rem/1.65 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
+  body::before { content: ""; position: fixed; width: 60vmax; height: 60vmax; right: -20vmax; top: -20vmax; border-radius: 50%; background: radial-gradient(circle, rgba(139,92,246,.45), transparent 62%); filter: blur(60px); z-index: -1; }
+  main { max-width: 40rem; }
+  .code { font: 700 clamp(5rem, 3rem + 14vw, 11rem)/.9 Syne, "Arial Black", sans-serif; letter-spacing: -.05em; background: linear-gradient(100deg, #d4ff3a, #3ee7ff 50%, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+  h1 { font: 700 clamp(1.6rem, 1.2rem + 2vw, 2.4rem)/1.1 Syne, "Arial Black", sans-serif; letter-spacing: -.03em; margin: 1rem 0 0; }
+  p { color: #a1a1aa; margin: 1rem 0 2rem; }
+  a { display: inline-flex; align-items: center; gap: .6rem; min-height: 52px; padding: 0 1.5rem; border-radius: 999px; background: #d4ff3a; color: #07070a; font-weight: 600; text-decoration: none; transition: box-shadow .3s; }
+  a:hover { box-shadow: 0 0 0 6px rgba(212,255,58,.14), 0 18px 50px -12px rgba(212,255,58,.55); }
+  a:focus-visible { outline: 2px solid #d4ff3a; outline-offset: 4px; }
 </style>
 </head>
 <body>
 <main>
+  <p class="code" aria-hidden="true">404</p>
   <h1>This page doesn't exist.</h1>
   <p>The link may be old or mistyped. Everything about my work is on the home page.</p>
-  <a href="/">Go to the home page ↗</a>
+  <a href="/">Back to the home page <span aria-hidden="true">→</span></a>
 </main>
 </body>
 </html>
