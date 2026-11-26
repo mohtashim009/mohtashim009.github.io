@@ -34,7 +34,7 @@
 
 <link rel="preload" href="fonts/syne.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="portrait.jpg" as="image" imagesrcset="portrait-440.jpg 440w, portrait.jpg 640w" imagesizes="(max-width: 40rem) min(84vw, 20rem), 25rem" />
+<link rel="preload" href="portrait.webp" as="image" imagesrcset="portrait-440.webp 440w, portrait.webp 640w" imagesizes="(max-width: 40rem) min(84vw, 20rem), 25rem" />
 
 <script>document.documentElement.className += ' js';</script>
 
@@ -277,10 +277,10 @@
   .portrait .ring::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; margin: -75% 0 0 -75%; background: conic-gradient(#d4ff3a, #3ee7ff, #8b5cf6, #d4ff3a); will-change: transform; }
   @media (prefers-reduced-motion: no-preference) { .portrait .ring::before { animation: spin 7s linear infinite; } }
   @keyframes spin { to { transform: rotate(1turn); } }
-  .portrait-in { position: absolute; inset: 2px; border-radius: 32px; overflow: hidden; background: #fff; }
+  .portrait-in { position: absolute; inset: 2px; border-radius: 32px; overflow: hidden; background: radial-gradient(80% 70% at 70% 20%, rgba(139,92,246,.55), transparent 65%), radial-gradient(70% 60% at 15% 80%, rgba(62,231,255,.28), transparent 60%), linear-gradient(160deg, #16132b, #0b0b12); }
   .portrait-in { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-  .portrait-in img { pointer-events: none; -webkit-user-drag: none; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; transform: scale(1.03); transition: transform 1.2s var(--ease), filter .8s; filter: saturate(.9) contrast(1.04); }
-  .portrait:hover .portrait-in img { transform: scale(1.08); filter: saturate(1.05) contrast(1.05); }
+  .portrait-in img { pointer-events: none; -webkit-user-drag: none; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; transform: scale(1.03); transition: transform 1.2s var(--ease), filter .8s; filter: saturate(.95) contrast(1.05) drop-shadow(0 0 24px rgba(139,92,246,.35)); }
+  .portrait:hover .portrait-in img { transform: scale(1.08); filter: saturate(1.05) contrast(1.06) drop-shadow(0 0 28px rgba(139,92,246,.45)); }
   .portrait-in::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(7,7,10,.92) 0%, rgba(7,7,10,.35) 26%, transparent 48%); }
   .portrait figcaption { position: absolute; left: 1.4rem; right: 1.4rem; bottom: 1.2rem; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; transform: translateZ(30px); }
   .portrait figcaption b { display: block; font-family: var(--display); font-weight: 700; font-size: 1.2rem; line-height: 1.15; }
@@ -700,7 +700,7 @@
         <figure class="portrait tilt">
           <div class="ring" aria-hidden="true"></div>
           <div class="portrait-in">
-            <img src="portrait.jpg" srcset="portrait-440.jpg 440w, portrait.jpg 640w" sizes="(max-width: 40rem) min(84vw, 20rem), 25rem" width="640" height="704" alt="Portrait of K Mohtashim Jamal in a cream blazer and dark tie" fetchpriority="high" decoding="async" draggable="false" />
+            <img src="portrait.webp" srcset="portrait-440.webp 440w, portrait.webp 640w" sizes="(max-width: 40rem) min(84vw, 20rem), 25rem" width="640" height="704" alt="Portrait of K Mohtashim Jamal in a cream blazer and dark tie" fetchpriority="high" decoding="async" draggable="false" />
           </div>
           <figcaption><span><b>K Mohtashim Jamal</b><span>AI/ML Engineer</span></span></figcaption>
           <span class="chip chip-a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Best Paper Award</span>
