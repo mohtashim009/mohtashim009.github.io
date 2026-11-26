@@ -34,7 +34,7 @@
 
 <link rel="preload" href="fonts/syne.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="portrait.jpg" as="image" />
+<link rel="preload" href="portrait.jpg" as="image" imagesrcset="portrait-440.jpg 440w, portrait.jpg 640w" imagesizes="(max-width: 40rem) min(84vw, 20rem), 25rem" />
 
 <script>document.documentElement.className += ' js';</script>
 
@@ -257,7 +257,7 @@
   .name .l2-in { display: inline-block; }
   .role { margin-top: 1.6rem; font-family: var(--display); font-weight: 600; font-size: clamp(1.3rem, .95rem + 1.6vw, 2.1rem); line-height: 1.25; letter-spacing: -.02em; }
   /* One line tall; JS sets the width to the current word so the box hugs it */
-  .rotator { position: relative; display: inline-block; vertical-align: top; height: 1.25em; overflow: hidden; color: var(--lime); transition: width .7s var(--ease); }
+  .rotator { position: relative; display: inline-block; vertical-align: top; height: 1.25em; overflow: hidden; color: var(--lime); }
   .rotator .w { position: absolute; left: 0; top: 0; white-space: nowrap; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.12em; line-height: 1.116; letter-spacing: 0; padding-right: .1em; transform: translateY(105%); opacity: 0; transition: transform .8s var(--ease), opacity .8s var(--ease); }
   .rotator .w.on { transform: none; opacity: 1; }
   .rotator .w.out { transform: translateY(-105%); opacity: 0; }
@@ -278,7 +278,8 @@
   @media (prefers-reduced-motion: no-preference) { .portrait .ring::before { animation: spin 7s linear infinite; } }
   @keyframes spin { to { transform: rotate(1turn); } }
   .portrait-in { position: absolute; inset: 2px; border-radius: 32px; overflow: hidden; background: #fff; }
-  .portrait-in img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; transform: scale(1.03); transition: transform 1.2s var(--ease), filter .8s; filter: saturate(.9) contrast(1.04); }
+  .portrait-in { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .portrait-in img { pointer-events: none; -webkit-user-drag: none; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; transform: scale(1.03); transition: transform 1.2s var(--ease), filter .8s; filter: saturate(.9) contrast(1.04); }
   .portrait:hover .portrait-in img { transform: scale(1.08); filter: saturate(1.05) contrast(1.05); }
   .portrait-in::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(7,7,10,.92) 0%, rgba(7,7,10,.35) 26%, transparent 48%); }
   .portrait figcaption { position: absolute; left: 1.4rem; right: 1.4rem; bottom: 1.2rem; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; transform: translateZ(30px); }
@@ -293,7 +294,7 @@
   .chip svg { width: 16px; height: 16px; color: var(--lime); }
   .chip-a { top: 9%; left: -9%; }
   .chip-b { top: 47%; right: -11%; }
-  .chip-c { top: -4%; right: 8%; }
+  .chip-c { top: -4%; left: 50%; }
   .chip-d { top: 66%; left: -12%; }
   @media (prefers-reduced-motion: no-preference) {
     .chip-a { animation: bob 6s ease-in-out infinite; }
@@ -700,7 +701,7 @@
         <figure class="portrait tilt">
           <div class="ring" aria-hidden="true"></div>
           <div class="portrait-in">
-            <img src="portrait.jpg" width="640" height="704" alt="Portrait of K Mohtashim Jamal in a cream blazer and dark tie" fetchpriority="high" decoding="async" />
+            <img src="portrait.jpg" srcset="portrait-440.jpg 440w, portrait.jpg 640w" sizes="(max-width: 40rem) min(84vw, 20rem), 25rem" width="640" height="704" alt="Portrait of K Mohtashim Jamal in a cream blazer and dark tie" fetchpriority="high" decoding="async" draggable="false" />
           </div>
           <figcaption><span><b>K Mohtashim Jamal</b><span>AI/ML Engineer</span></span></figcaption>
           <span class="chip chip-a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Best Paper Award</span>
@@ -1082,20 +1083,26 @@
   requestAnimationFrame(function () { requestAnimationFrame(markLoaded); });
   setTimeout(markLoaded, 120);
 
+  /* ---------- Portrait: no right-click save or drag-out ---------- */
+  var portrait = $('.portrait');
+  if (portrait) ['contextmenu', 'dragstart'].forEach(function (ev) { portrait.addEventListener(ev, function (e) { e.preventDefault(); }); });
+
   /* ---------- Rotating words ---------- */
-  var rotator = $('.rotator'), words = $$('.rotator .w'), wi = 0;
-  function fitRotator() { if (rotator && words[wi]) rotator.style.width = Math.ceil(words[wi].getBoundingClientRect().width) + 'px'; }
-  // Measure after the first paint, not during script start-up (that would force a full synchronous layout)
-  requestAnimationFrame(fitRotator);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { requestAnimationFrame(fitRotator); });
-  window.addEventListener('resize', fitRotator);
+  var rotator = $('.rotator'), words = $$('.rotator .w'), wi = 0, widths = [];
+  // Word widths are measured once (and again when fonts load or the window resizes), so changing words never forces a layout
+  function setRotator() { if (rotator && widths[wi]) rotator.style.width = widths[wi] + 'px'; }
+  function measureRotator() { widths = words.map(function (w) { return Math.ceil(w.offsetWidth); }); setRotator(); }
+  requestAnimationFrame(measureRotator);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { requestAnimationFrame(measureRotator); });
+  var rzTick = false;
+  window.addEventListener('resize', function () { if (!rzTick) { rzTick = true; requestAnimationFrame(function () { rzTick = false; measureRotator(); }); } });
   if (words.length > 1 && !reduced) {
     setInterval(function () {
       if (document.hidden) return;
       var cur = words[wi]; wi = (wi + 1) % words.length; var nxt = words[wi];
       cur.classList.remove('on'); cur.classList.add('out');
       nxt.classList.remove('out'); nxt.classList.add('on');
-      fitRotator();
+      setRotator();
       setTimeout(function () { cur.classList.remove('out'); }, 800);
     }, 2600);
   }
@@ -1228,7 +1235,12 @@
   var lastY = window.scrollY, ticking = false, lastLit = -1;
   function onScroll() {
     ticking = false;
+    // Read every position first, then write: mixing reads and style writes forces extra layouts each frame
     var sy = window.scrollY, vh = window.innerHeight, max = document.documentElement.scrollHeight - vh;
+    var scrubR = scrubWords.length ? scrub.getBoundingClientRect() : null;
+    var tr = timeline ? timeline.getBoundingClientRect() : null;
+    var stacking = stackMQ.matches && !reduced;
+    var rects = stacking ? cards.map(function (c) { return c.getBoundingClientRect(); }) : null;
     bar.style.transform = 'scaleX(' + (max > 0 ? clamp(sy / max, 0, 1) : 0).toFixed(4) + ')';
     if (!root.classList.contains('menu-open')) {
       nav.classList.toggle('hide', sy > lastY + 2 && sy > 240);
@@ -1237,16 +1249,14 @@
     }
     lastY = sy;
     if (sy < vh * .5) navLinks.forEach(function (a) { a.removeAttribute('aria-current'); });
-    if (scrubWords.length) {
-      var r = scrub.getBoundingClientRect(), p = clamp((vh * .85 - r.top) / (r.height + vh * .35), 0, 1), lit = p * scrubWords.length;
+    if (scrubR) {
+      var p = clamp((vh * .85 - scrubR.top) / (scrubR.height + vh * .35), 0, 1), lit = p * scrubWords.length;
       if (Math.abs(lit - lastLit) > .2 || p === 1 || p === 0) { lastLit = lit; scrubWords.forEach(function (w, i) { w.style.opacity = clamp(lit - i, .4, 1); }); }
     }
-    if (timeline) {
-      var tr = timeline.getBoundingClientRect();
+    if (tr) {
       timeline.style.setProperty('--tp', reduced ? 1 : clamp((vh * .6 - tr.top) / tr.height, 0, 1).toFixed(3));
     }
-    if (stackMQ.matches && !reduced) {
-      var rects = cards.map(function (c) { return c.getBoundingClientRect(); });
+    if (stacking) {
       cards.forEach(function (c, i) {
         if (i === cards.length - 1) return;
         var p = clamp(1 - (rects[i + 1].top - rects[i].top) / rects[i].height, 0, 1);
