@@ -431,12 +431,19 @@
   @keyframes breathe { 50% { transform: scale(1.04); } }
 
   /* Visual 2: classifier */
-  .cls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem 1.75rem; }
-  .tiles { position: relative; display: grid; grid-template-columns: repeat(4, 3.1rem); gap: .55rem; padding: .7rem; border-radius: 18px; background: rgba(255,255,255,.02); border: 1px solid var(--line); overflow: hidden; }
-  .tile-i { position: relative; aspect-ratio: 1; border-radius: 12px; background: radial-gradient(circle at 34% 30%, var(--c1), var(--c2) 70%); }
-  .tile-i::after { content: ""; position: absolute; right: 5px; bottom: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--s); box-shadow: 0 0 8px var(--s); }
+  .cls { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem 1.75rem; }
+  /* Scanner: produce images crossfade under a moving scan line; the label appears once the line has passed */
+  .scanner { position: relative; width: 16rem; max-width: 100%; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; border: 1px solid var(--line-2); background: #f6f4f0; -webkit-touch-callout: none; user-select: none; }
+  .slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .7s var(--ease); }
+  .slide.on { opacity: 1; }
+  .slide img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .pred { position: absolute; left: .55rem; bottom: .55rem; z-index: 2; display: flex; align-items: center; gap: .45rem; padding: .38rem .65rem; border-radius: 999px; background: rgba(10,10,14,.88); font: 500 .64rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #d4d4d8; opacity: 0; transform: translateY(8px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+  .slide.on .pred { opacity: 1; transform: none; transition-delay: 1.1s; }
+  .pred b { font: 700 .8rem var(--display); letter-spacing: 0; text-transform: none; color: #fff; }
+  .pred i { width: 7px; height: 7px; border-radius: 50%; background: var(--s); box-shadow: 0 0 8px var(--s); }
+  .pred em { font-style: normal; color: var(--muted); }
   /* Full-height layer with the line drawn at its top edge; moving it with transform avoids layout every frame */
-  .scan { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, var(--lime) 0 2px, rgba(212,255,58,.22) 2px, transparent 22px); will-change: transform; }
+  .scan { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, var(--lime) 0 2px, rgba(212,255,58,.22) 2px, transparent 22px); will-change: transform; }
   @media (prefers-reduced-motion: no-preference) { .scan { animation: scan 2.6s ease-in-out infinite alternate; animation-play-state: paused; } .in-view .scan { animation-play-state: running; } }
   @keyframes scan { to { transform: translateY(calc(100% - 2px)); } }
   .acc { position: relative; width: 9.5rem; }
@@ -451,25 +458,17 @@
   .legend { width: 100%; display: flex; justify-content: center; gap: 1.25rem; font: 500 .72rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
   .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .4rem; }
 
-  /* Visual 3: phone */
-  .phone { width: 15.5rem; padding: 1rem .95rem 1.1rem; border-radius: 34px; background: #0d0d13; border: 7px solid #1d1d26; box-shadow: 0 30px 60px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.06); }
-  .ph-notch { width: 34%; height: 6px; margin: 0 auto .9rem; border-radius: 6px; background: #1d1d26; }
-  .ph-top { font-family: var(--display); font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
-  .ph-top span { display: block; margin-top: .2rem; font: 500 .62rem var(--mono); color: var(--lime); letter-spacing: .06em; text-transform: uppercase; }
-  .lb { display: grid; gap: .6rem; margin-top: .9rem; }
-  .lb li { display: grid; grid-template-columns: .8rem 1.7rem 1fr auto; align-items: center; gap: .5rem; font: 500 .72rem var(--mono); color: #d4d4d8; }
-  .lb .av { width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-size: .6rem; color: #07070a; font-weight: 700; }
-  .lb .bar { height: 6px; border-radius: 6px; background: rgba(255,255,255,.06); overflow: hidden; }
-  .lb .bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--grad); transition: width 1.6s var(--ease); }
-  .lb li:nth-child(2) .bar i { transition-delay: .12s; } .lb li:nth-child(3) .bar i { transition-delay: .24s; } .lb li:nth-child(4) .bar i { transition-delay: .36s; }
-  .in-view .lb .bar i, html:not(.js) .lb .bar i { width: var(--w); }
-  .spark { margin-top: 1rem; width: 100%; height: 3.4rem; overflow: visible; }
-  .spark path { fill: none; stroke: var(--lime); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 300; stroke-dashoffset: 300; transition: stroke-dashoffset 2.2s var(--ease) .3s; filter: drop-shadow(0 0 6px rgba(212,255,58,.6)); }
-  .spark .area { fill: url(#sparkGrad); stroke: none; filter: none; stroke-dasharray: none; opacity: 0; transition: opacity 1.4s ease 1s; }
-  .in-view .spark path, html:not(.js) .spark path { stroke-dashoffset: 0; }
-  .in-view .spark .area, html:not(.js) .spark .area { opacity: 1; }
-  .ph-foot { margin-top: .75rem; display: flex; justify-content: space-between; font: 500 .62rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-  .ph-foot b { color: #34d399; font-weight: 500; }
+  /* Visual 3: real app screens slide inside a floating phone frame */
+  .ph-wrap { perspective: 1000px; }
+  @media (prefers-reduced-motion: no-preference) { .ph-wrap { animation: phfloat 6s ease-in-out infinite; animation-play-state: paused; } .in-view .ph-wrap { animation-play-state: running; } }
+  @keyframes phfloat { 50% { transform: translateY(-10px); } }
+  .phone { width: 13.5rem; max-width: 100%; padding: .5rem; border-radius: 32px; background: #0d0d13; border: 6px solid #1d1d26; box-shadow: 0 30px 60px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.06); transition: transform .7s var(--ease); -webkit-touch-callout: none; user-select: none; }
+  .ph-screen { position: relative; aspect-ratio: 384 / 786; border-radius: 22px; overflow: hidden; background: #123d2c; }
+  .ph-track { display: flex; height: 100%; transition: transform .9s var(--ease); }
+  .ph-track img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .ph-dots { display: flex; justify-content: center; gap: .45rem; margin-top: 1.1rem; }
+  .ph-dots i { width: 7px; height: 7px; border-radius: 999px; background: rgba(255,255,255,.18); transition: width .5s var(--ease), background-color .5s; }
+  .ph-dots i.on { width: 22px; background: var(--lime); }
 
   /* ================= About ================= */
   .scrub { font-family: var(--display); font-weight: 600; font-size: clamp(1.55rem, 1rem + 2.5vw, 3.1rem); line-height: 1.22; letter-spacing: -.03em; max-width: 62rem; }
@@ -789,22 +788,22 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
             </div>
           </div>
-          <div class="visual reveal" style="--d:.1s" role="img" aria-label="Illustration: produce images being scanned and labelled fresh or rotten, with a 97.18 percent accuracy ring">
+          <div class="visual reveal" style="--d:.1s" role="img" aria-label="Produce being scanned by the model: a tomato predicted fresh at 99.78 percent, a banana predicted rotten at 99.92 percent and strawberries predicted rotten at 78.35 percent, beside a 97.18 percent validation accuracy ring">
             <span class="vis-label">Model · MobileNetV2</span>
             <div class="cls" aria-hidden="true">
-              <div class="tiles">
-                <span class="tile-i" style="--c1:#b6f07a;--c2:#3f8f2a;--s:#34d399"></span>
-                <span class="tile-i" style="--c1:#ffe08a;--c2:#d39a12;--s:#34d399"></span>
-                <span class="tile-i" style="--c1:#8a6a3a;--c2:#3e2c18;--s:#f87171"></span>
-                <span class="tile-i" style="--c1:#ff9f7a;--c2:#c2361b;--s:#34d399"></span>
-                <span class="tile-i" style="--c1:#ffb35c;--c2:#d0680e;--s:#34d399"></span>
-                <span class="tile-i" style="--c1:#6e5a3c;--c2:#2f2618;--s:#f87171"></span>
-                <span class="tile-i" style="--c1:#9de07d;--c2:#2f7d32;--s:#34d399"></span>
-                <span class="tile-i" style="--c1:#d97762;--c2:#6b2216;--s:#f87171"></span>
-                <span class="tile-i" style="--c1:#ff8a8a;--c2:#b0213a;--s:#34d399"></span>
-                <span class="tile-i" style="--c1:#7d6b48;--c2:#3a3020;--s:#f87171"></span>
-                <span class="tile-i" style="--c1:#d6f08a;--c2:#7a9a1a;--s:#34d399"></span>
-                <span class="tile-i" style="--c1:#c89cff;--c2:#5b2b9c;--s:#34d399"></span>
+              <div class="scanner">
+                <figure class="slide on">
+                  <img src="fruit-tomato.jpg" width="480" height="360" alt="" loading="lazy" decoding="async" draggable="false" />
+                  <figcaption class="pred" style="--s:#34d399"><i></i><b>Tomato</b>Fresh <em>99.78%</em></figcaption>
+                </figure>
+                <figure class="slide">
+                  <img src="fruit-banana.jpg" width="480" height="360" alt="" loading="lazy" decoding="async" draggable="false" />
+                  <figcaption class="pred" style="--s:#f87171"><i></i><b>Banana</b>Rotten <em>99.92%</em></figcaption>
+                </figure>
+                <figure class="slide">
+                  <img src="fruit-strawberry.jpg" width="480" height="360" alt="" loading="lazy" decoding="async" draggable="false" />
+                  <figcaption class="pred" style="--s:#f87171"><i></i><b>Strawberry</b>Rotten <em>78.35%</em></figcaption>
+                </figure>
                 <span class="scan"></span>
               </div>
               <div class="acc">
@@ -829,23 +828,19 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
             </div>
           </div>
-          <div class="visual reveal" style="--d:.1s" role="img" aria-label="Illustration: a phone showing an athlete leaderboard and a rising performance trend">
-            <span class="vis-label">App · Leaderboard</span>
-            <div class="phone" aria-hidden="true">
-              <div class="ph-notch"></div>
-              <div class="ph-top">Leaderboard <span>Sprint · 100m</span></div>
-              <ol class="lb">
-                <li style="--w:94%"><span>1</span><span class="av" style="background:#d4ff3a">AR</span><span class="bar"><i></i></span><span>11.4s</span></li>
-                <li style="--w:82%"><span>2</span><span class="av" style="background:#3ee7ff">SK</span><span class="bar"><i></i></span><span>11.9s</span></li>
-                <li style="--w:71%"><span>3</span><span class="av" style="background:#c4b5fd">NP</span><span class="bar"><i></i></span><span>12.3s</span></li>
-                <li style="--w:58%"><span>4</span><span class="av" style="background:#fda4af">VM</span><span class="bar"><i></i></span><span>12.8s</span></li>
-              </ol>
-              <svg class="spark" viewBox="0 0 200 56" preserveAspectRatio="none">
-                <defs><linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(212,255,58,.35)"/><stop offset="1" stop-color="rgba(212,255,58,0)"/></linearGradient></defs>
-                <path class="area" d="M0 48 L25 42 L50 44 L75 32 L100 34 L125 22 L150 24 L175 12 L200 8 L200 56 L0 56 Z"/>
-                <path d="M0 48 L25 42 L50 44 L75 32 L100 34 L125 22 L150 24 L175 12 L200 8"/>
-              </svg>
-              <div class="ph-foot"><span>Trend · 8 weeks</span><b>● Offline</b></div>
+          <div class="visual reveal" style="--d:.1s" role="img" aria-label="Screenshots from the KreedaPrerana app: the splash screen, the coach dashboard and the sport leaderboard">
+            <span class="vis-label">App · Screens</span>
+            <div class="ph-wrap" aria-hidden="true">
+              <div class="phone tilt">
+                <div class="ph-screen">
+                  <div class="ph-track">
+                    <img src="kp-splash.jpg" width="384" height="786" alt="" loading="lazy" decoding="async" draggable="false" />
+                    <img src="kp-dashboard.jpg" width="384" height="786" alt="" loading="lazy" decoding="async" draggable="false" />
+                    <img src="kp-leaderboard.jpg" width="384" height="786" alt="" loading="lazy" decoding="async" draggable="false" />
+                  </div>
+                </div>
+              </div>
+              <div class="ph-dots"><i class="on"></i><i></i><i></i></div>
             </div>
           </div>
         </li>
@@ -1086,6 +1081,27 @@
   /* ---------- Portrait: no right-click save or drag-out ---------- */
   var portrait = $('.portrait');
   if (portrait) ['contextmenu', 'dragstart'].forEach(function (ev) { portrait.addEventListener(ev, function (e) { e.preventDefault(); }); });
+
+  /* ---------- Produce scanner: next item each time the scan line is back at the top ---------- */
+  var slides = $$('.scanner .slide'), scanEl = $('.scanner .scan'), si = 0, sweeps = 0;
+  if (scanEl && slides.length > 1) {
+    // The scan animation alternates down/up and only runs while the card is on screen, so this pauses with it
+    scanEl.addEventListener('animationiteration', function () {
+      if (++sweeps % 2) return;
+      slides[si].classList.remove('on'); si = (si + 1) % slides.length; slides[si].classList.add('on');
+    });
+  }
+
+  /* ---------- App screens: slide to the next screen while the card is on screen ---------- */
+  var phTrack = $('.ph-track'), phDots = $$('.ph-dots i'), phi = 0;
+  $$('.phone, .scanner').forEach(function (el) { el.addEventListener('contextmenu', function (e) { e.preventDefault(); }); });
+  if (phTrack && phDots.length > 1 && !reduced) {
+    setInterval(function () {
+      if (document.hidden || !phTrack.closest('.in-view')) return;
+      phDots[phi].classList.remove('on'); phi = (phi + 1) % phDots.length; phDots[phi].classList.add('on');
+      phTrack.style.transform = 'translateX(' + (-100 * phi) + '%)';
+    }, 3400);
+  }
 
   /* ---------- Rotating words ---------- */
   var rotator = $('.rotator'), words = $$('.rotator .w'), wi = 0, widths = [];
